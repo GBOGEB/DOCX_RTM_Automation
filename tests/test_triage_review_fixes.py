@@ -1,5 +1,7 @@
 import json
 
+import yaml
+
 from triage.dmaic_mip_pulse_20261031.tools import (
     ci_stats,
     pandoc_scale,
@@ -126,3 +128,11 @@ jobs:
     assert parsed["jobs"]["build"]["runs-on"] == ["ubuntu-latest"]
     assert parsed["jobs"]["build"]["timeout-minutes"] == 30
     assert hardened.index("timeout-minutes") < hardened.index("runs-on")
+
+
+def test_workflow_loader_does_not_change_yaml_for_the_rest_of_the_process():
+    # Regression: the loader used to edit PyYAML's shared resolver table, so after
+    # importing it `authority_transfer: false` was read as the truthy text "false".
+    assert yaml.safe_load("a: false\nb: true") == {"a": False, "b": True}
+    assert yaml.load("on: push", Loader=wf_analyze.Loader) == {"on": "push"}
+    assert yaml.load("a: false", Loader=wf_analyze.Loader) == {"a": "false"}

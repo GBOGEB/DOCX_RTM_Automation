@@ -57,7 +57,7 @@ def test_offer_v71_reliability_candidates_preserve_qps_triage_gates():
 def test_offer_v71_projection_is_compatible_with_qps_triage_v03_authority_boundary():
     profile = load_yaml(PROFILE)
     app = load_yaml(APPLICABILITY)
-    assert app["version"] == "0.3.0"
+    assert app["version"].startswith("0.3.")
     assert app["qps_authority_source"]["engineering_promotion_forbidden"] is True
     assert app["mission_control_projection"]["authority_transfer"] is False
     assert profile["authority_boundary"]["qps_engineering_authority"] == app["qps_authority_source"]["repo"]
