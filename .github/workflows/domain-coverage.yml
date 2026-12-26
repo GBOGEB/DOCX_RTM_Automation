@@ -1,0 +1,70 @@
+# JADE H10: branch coverage and negative tests for the governed document and QPS
+# bridge code. It runs these suites in one process on every main commit; before,
+# most ran only on pull requests that touched certain paths.
+name: Domain coverage
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  domain-coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      MIN_TESTS: "230" # JUnit counts subtests too
+    steps:
+      - name: Checkout exact head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Install from the hash lock
+        run: python -m pip install --disable-pip-version-check --require-hashes -r requirements/requirements.lock
+      - name: Run the suites in one process under branch coverage
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          # engines, integration and performance need python-pptx, which is not in the lock;
+          # validation needs pytest-benchmark. They are left out here, not passed.
+          python -m coverage run --rcfile=config/domain_coverage.ini -m pytest -q -o addopts= \
+            --ignore=tests/engines --ignore=tests/integration --ignore=tests/performance \
+            --ignore=tests/validation --junitxml="$RUNNER_TEMP/junit.xml" tests
+          python - "$RUNNER_TEMP/junit.xml" <<'PY'
+          import os, sys, xml.etree.ElementTree as ET
+          root = ET.parse(sys.argv[1]).getroot()
+          suite = root if root.tag == "testsuite" else root[0]
+          ran = int(suite.get("tests")) - int(suite.get("skipped", 0))
+          if ran < int(os.environ["MIN_TESTS"]):
+              raise SystemExit(f"::error title=Zero-test guard::ran {ran} tests, expected >= {os.environ['MIN_TESTS']}")
+          print(f"ran {ran} tests")
+          PY
+      - name: Coverage floors
+        run: |
+          set -euo pipefail
+          python -m coverage combine --rcfile=config/domain_coverage.ini
+          python -m coverage json --rcfile=config/domain_coverage.ini -q --fail-under=0 -o "$RUNNER_TEMP/domain-coverage.json"
+          python -m coverage report --rcfile=config/domain_coverage.ini --fail-under=0
+          python scripts/check_domain_coverage.py "$RUNNER_TEMP/domain-coverage.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: domain-coverage-${{ env.SOURCE_SHA }}
+          path: |
+            ${{ runner.temp }}/junit.xml
+            ${{ runner.temp }}/domain-coverage.json
+          if-no-files-found: warn
