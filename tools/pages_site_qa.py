@@ -36,6 +36,10 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "jade-manifest.json"
 SCHEMA = "docx-rtm.pages-site-qa/1.0"
 BASE_PATH = "/DOCX_RTM_Automation/"
+# The GitHub Pages theme loads anchor-js from a CDN and calls `anchors.add()` inline (links on
+# headings, cosmetic). This stand-in is defined first and the real script replaces it when it loads,
+# so a CDN outage is not judged as an error of this site.
+THEME_STAND_IN = "window.anchors = {add: function () {}};"
 VIEWPORTS = {"desktop": (1366, 900), "tablet": (768, 1024), "mobile": (390, 844)}
 
 
@@ -147,6 +151,7 @@ def browser_check(base: str, pages: list[str], out_dir: Path, offline: bool) -> 
             context = browser.new_context(viewport={"width": width, "height": height})
             if offline:
                 context.route(lambda url: not url.startswith(origin + "/"), lambda route: route.abort())
+            context.add_init_script(THEME_STAND_IN)
             for name in pages:
                 page, problems = context.new_page(), []
                 page.on("pageerror", lambda exc, p=problems: p.append(f"script error: {exc}"))
