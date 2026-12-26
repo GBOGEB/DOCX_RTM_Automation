@@ -16,3 +16,9 @@ participates:
     role: receiver   # receipt/return; elevated
   - key: QPS:W274
     role: executor   # workflow/script; elevated
+  - key: QPS:W100
+    role: executor   # workflow/script; elevated
+  - key: QPS:W111
+    role: executor   # workflow/script; elevated
+  - key: QPS:W286
+    role: executor   # workflow/script; elevated
