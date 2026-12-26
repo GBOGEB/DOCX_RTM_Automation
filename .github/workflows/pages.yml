@@ -43,7 +43,7 @@ jobs:
           set -euo pipefail
           python -m pip install --disable-pip-version-check -q "pytest>=8,<9"
           # -o addopts= drops pyproject's --cov/--cov-fail-under addopts (pytest-cov is not installed here).
-          python -m pytest -q -p no:cacheprovider -o addopts= tests/test_pages_bundle.py --junitxml="$RUNNER_TEMP/pytest.xml"
+          python -m pytest -q -p no:cacheprovider -o addopts= tests/test_pages_bundle.py tests/test_pages_qa.py --junitxml="$RUNNER_TEMP/pytest.xml"
           ran="$(python -c "import sys, xml.etree.ElementTree as E; r=E.parse(sys.argv[1]).getroot(); s=r if r.tag=='testsuite' else r[0]; print(int(s.get('tests'))-int(s.get('skipped',0)))" "$RUNNER_TEMP/pytest.xml")"
           test "$ran" -ge 3
           echo "tests-ran=$ran" >> "$GITHUB_OUTPUT"
@@ -116,9 +116,46 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+  browser-qa:
+    # The built entry page and every page it links to, at 1440x1000, 1280x800 and 390x844.
+    name: Browser check of the built site
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.build.outputs.artifact-name }}
+          path: _site
+      - name: Install Playwright and Chromium
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q playwright==1.66.1 "pytest>=8,<9"
+          python -m playwright install --with-deps chromium
+      - name: The check itself catches broken pages (no skips)
+        run: |
+          set -euo pipefail
+          python -m pytest -q -p no:cacheprovider -o addopts= tests/test_pages_qa.py | tee qa-tests.log
+          if grep -q skipped qa-tests.log; then echo "::error::browser test was skipped"; exit 1; fi
+      - name: Browser check
+        run: python tools/pages_qa.py browser --site _site --out browser-receipt.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pages-browser-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: browser-receipt.json
+          if-no-files-found: warn
+
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [tests, build]
+    needs: [tests, build, browser-qa]
     permissions:
       contents: read
       pages: write
@@ -130,3 +167,44 @@ jobs:
       artifact-name: ${{ needs.build.outputs.artifact-name }}
       manifest-sha256: ${{ needs.build.outputs.manifest-sha256 }}
       tests-ran: ${{ fromJSON(needs.tests.outputs.tests-ran) }}
+
+  hosted-qa:
+    # JADE H11: the live site is this commit. The shared deploy reads back 60 files; this reads all of them.
+    name: Live site equals the build
+    needs: [build, deploy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.build.outputs.artifact-name }}
+          path: _site
+      - name: Install Playwright and Chromium
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q playwright==1.66.1 "pytest>=8,<9"
+          python -m playwright install --with-deps chromium
+      - name: Every live file matches its SHA-256, read twice
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page-url }}
+        run: >-
+          python tools/pages_qa.py hosted --site _site --base "$PAGE_URL"
+          --sha "$GITHUB_SHA" --out hosted-receipt.json
+      - name: Browser check of the live site
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page-url }}
+        run: python tools/pages_qa.py browser --site _site --base "$PAGE_URL" --out live-browser-receipt.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pages-hosted-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            hosted-receipt.json
+            live-browser-receipt.json
+          if-no-files-found: warn
