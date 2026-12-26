@@ -102,7 +102,7 @@ def test_browser_passes_a_clean_site_and_names_each_fault(site):
     assert (clean["failure_count"], clean["page_views"]) == (0, 6)
     (site / "docs" / "index.html").write_text(
         '<div style="width:3000px">wide</div><script>throw new Error("boom")</script><img src="gone.png">')
-    (site / "index.html").write_text('<h1>Home</h1><a href="docs/">d</a><a href="empty/">e</a><a href="#nope">n</a>')
+    (site / "index.html").write_text('<h1>Home</h1><a href="docs/">d</a><a href="empty/">e</a><a href="#nope">n</a><a href="docs/#lost">l</a>')
     text = "\n".join(Q.browser(site, None)["failures"])
-    for expected in ("broken link empty/", "anchor #nope", "boom", "gone.png", "no heading", "scrolls sideways"):
+    for expected in ("broken link empty/", "anchor #nope", "anchor docs/#lost", "boom", "gone.png", "no heading", "scrolls sideways"):
         assert expected in text, expected

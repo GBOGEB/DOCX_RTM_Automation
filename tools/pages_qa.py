@@ -161,21 +161,18 @@ def browser(site: Path, base: str | None) -> dict:
     try:
         with sync_playwright() as p:
             chromium = p.chromium.launch()
-            links, anchors = [], []
+            links: list[str] = []
+            anchors: dict[str, list[str]] = {}  # page URL -> fragments the entry page points at
             first = chromium.new_page()
             first.route(lambda url: not url.startswith(origin), lambda route: route.abort())
             first.goto(base, wait_until="domcontentloaded")
             hrefs = first.eval_on_selector_all("a[href]", "els => els.map(e => e.getAttribute('href'))")
             for url in internal_links(base, base, hrefs):
                 plain, fragment = urllib.parse.urldefrag(url)
-                if fragment and plain == base:
-                    anchors.append(fragment)
-                elif plain not in links and plain != base:
+                if fragment:
+                    anchors.setdefault(plain, []).append(urllib.parse.unquote(fragment))
+                if plain not in links and plain != base:
                     links.append(plain)
-            for fragment in anchors:
-                name = urllib.parse.unquote(fragment)
-                if not first.evaluate("id => !!document.getElementById(id)", name):
-                    failures.append(f"entry page: anchor #{fragment} does not exist")
             first.close()
             pages = [base]
             for url in links:
@@ -201,6 +198,10 @@ def browser(site: Path, base: str | None) -> dict:
                             if r.status >= 400 and r.url.startswith(origin) else None)
                     page.goto(url, wait_until="load")
                     visited += 1
+                    if (width, height) == VIEWPORTS[0]:
+                        for name in anchors.get(url, []):
+                            if not page.evaluate("id => !!document.getElementById(id)", name):
+                                failures.append(f"entry page: anchor {url[len(base):]}#{name} does not exist")
                     if not page.evaluate("!!document.querySelector('h1')?.innerText.trim()"):
                         failures.append(f"{where}: no heading")
                     extra = page.evaluate("document.documentElement.scrollWidth - innerWidth")
@@ -216,7 +217,7 @@ def browser(site: Path, base: str | None) -> dict:
     if visited < len(VIEWPORTS):
         failures.append("fewer page views than viewports")
     return {"check": "browser", "base": base, "pages": len(pages), "page_views": visited,
-            "internal_links": len(links), "anchors": len(anchors),
+            "internal_links": len(links), "anchors": sum(map(len, anchors.values())),
             "viewports": [f"{w}x{h}" for w, h in VIEWPORTS],
             "failures": failures[:50], "failure_count": len(failures)}
 
