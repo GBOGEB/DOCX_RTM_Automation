@@ -8,12 +8,13 @@ import hashlib, json, os, re, sys, collections
 import yaml
 
 # PyYAML parses bare `on:` as boolean True; keep it a string.
+# The resolver table is inherited by reference, so build a new one: editing it in
+# place would stop yaml.safe_load from parsing booleans everywhere in the process.
 class Loader(yaml.SafeLoader):
-    pass
-for ch in list(Loader.yaml_implicit_resolvers):
-    Loader.yaml_implicit_resolvers[ch] = [
-        (tag, rx) for tag, rx in Loader.yaml_implicit_resolvers[ch] if tag != "tag:yaml.org,2002:bool"
-    ]
+    yaml_implicit_resolvers = {
+        ch: [(tag, rx) for tag, rx in resolvers if tag != "tag:yaml.org,2002:bool"]
+        for ch, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+    }
 
 SHA_PIN = re.compile(r"@[0-9a-f]{40}$")
 USES = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^'\"\s#]+)", re.M)
