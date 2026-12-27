@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'parser/source_extractor.py'
+      - 'parser/binary_sources.py'
+      - 'config/binary_sources.json'
       - 'scripts/parse_document_current.py'
       - 'tests/test_source_extractor.py'
       - '.github/workflows/direct-docx-source-smoke.yml'
@@ -30,7 +32,7 @@ jobs:
       - name: Extract tracked Cryoplant Addendum II source
         run: |
           python scripts/parse_document_current.py \
-            addenda/Addendum_II_Cryoplant_Technical_Requirements.docx \
+            --source technical-requirements-r1 \
             --output out/addendum_ii_source_extraction.json
       - name: Fail closed on empty source populations
         run: |
@@ -43,6 +45,7 @@ jobs:
           print(counts)
           assert counts['sections'] > 0, counts
           assert counts['rtm_requirements'] > 0, counts
+          assert d['text_withheld'] is True, 'the uploaded extraction must not carry source wording'
           assert 'formal compliance' in d['classification_boundary'], d['classification_boundary']
           PY
       - uses: actions/upload-artifact@v4

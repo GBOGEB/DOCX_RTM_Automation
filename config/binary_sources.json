@@ -1,0 +1,163 @@
+{
+  "schema": "docx-binary-sources/v1",
+  "rules": [
+    "One entry per tracked binary; identical bytes may not be tracked twice.",
+    "Mark at most one revision of a document as current. Unmarked means the owner has not chosen.",
+    "controlled: engines may read it, but its wording may not be written to the repository or uploaded.",
+    "generated files are also treated as output only; rebuild them instead of editing."
+  ],
+  "sources": [
+    {
+      "id": "technical-requirements-r1",
+      "document": "technical-requirements",
+      "class": "controlled",
+      "path": "addenda/Addendum_II_Cryoplant_Technical_Requirements.docx",
+      "bytes": 2660132,
+      "sha256": "69ccc551b8f85b7af08ce8d8a47537cb0d92104a23fd222415e40d25fca5233f"
+    },
+    {
+      "id": "technical-requirements-1212-1521",
+      "document": "technical-requirements",
+      "class": "controlled",
+      "path": "addenda/Addendum_II_Cryoplant_Technical_Requirements_1212_1521.docx",
+      "bytes": 2953467,
+      "sha256": "38182c36451c820fb940e9d2bcee168fd36af2bd72d4d029723d8a41ab544fc9"
+    },
+    {
+      "id": "technical-requirements-master",
+      "document": "technical-requirements",
+      "class": "controlled",
+      "path": "addenda/QPS_Addendum_II_Master.docx",
+      "bytes": 5063178,
+      "sha256": "ac6627f0a6cbe8c020941686cad249619184d8071a9efca721d0c960d41d63c9"
+    },
+    {
+      "id": "technical-addendum-reliability-centred",
+      "document": "technical-addendum-reliability-centred",
+      "class": "controlled",
+      "path": "addenda/Technical_Addendum_Reliability_centred.docx",
+      "bytes": 29607,
+      "sha256": "cd783e974c84f27067de03aad531ea7238fb6abe466d0b60f7f474099293b540"
+    },
+    {
+      "id": "technical-requirements-print",
+      "document": "technical-requirements",
+      "class": "controlled",
+      "path": "contracts/QPS_Contract_mirror_DOCX.pdf",
+      "bytes": 4559331,
+      "sha256": "cf87e6c22561d855cd8903bcbc081e6c6cb02af166afa43d29561a7d20814265"
+    },
+    {
+      "id": "sample-document",
+      "document": "sample-document",
+      "class": "sample",
+      "path": "data/input/sample_document.docx",
+      "bytes": 37200,
+      "sha256": "fc44a0af450bf173b4d9e917fb3efc00175f67c9d8123e43fd75f5f126f86cc2"
+    },
+    {
+      "id": "technical-requirements-1805-1144",
+      "document": "technical-requirements",
+      "class": "controlled",
+      "path": "input/MASTER_1805_1144.docx",
+      "bytes": 3566666,
+      "sha256": "7f5b843881bfed4e5543d140ce34da11992f48e2a7d517c1d9d11db501071672"
+    },
+    {
+      "id": "requirements",
+      "document": "requirements",
+      "class": "sample",
+      "path": "input/requirements.docx",
+      "bytes": 36839,
+      "sha256": "8c252b25f79d68b6c57a52908a0278a43a987d8c02007016f9a7e78472ca0d37"
+    },
+    {
+      "id": "rtm-test-document",
+      "document": "rtm-test-document",
+      "class": "sample",
+      "path": "input/rtm_test_document.docx",
+      "bytes": 36954,
+      "sha256": "1bcc41eb6c7e66eff800ae5b85bddc587f128c9d6fe3e22ee6748cadd76b512a"
+    },
+    {
+      "id": "sample-requirements",
+      "document": "sample-requirements",
+      "class": "sample",
+      "path": "input/sample_requirements.docx",
+      "bytes": 37525,
+      "sha256": "0e98e803090f36d813615c786bd54b0b45a74c2d0f1a245cae7782c89b816072"
+    },
+    {
+      "id": "sample-rtm-document",
+      "document": "sample-rtm-document",
+      "class": "sample",
+      "path": "input/sample_rtm_document.docx",
+      "bytes": 37270,
+      "sha256": "34e435075170fa711376774a793cf7cb8db069f2635b91b9da5d8849b83db34e"
+    },
+    {
+      "id": "test-cases",
+      "document": "test-cases",
+      "class": "sample",
+      "path": "input/test_cases.docx",
+      "bytes": 36830,
+      "sha256": "501a00b5f8ab6cdebb8e3f4ff6eaea80f7dba7b74697ef0d965fd1670f1f564b"
+    },
+    {
+      "id": "test-document",
+      "document": "test-document",
+      "class": "sample",
+      "path": "input/test_document.docx",
+      "bytes": 37283,
+      "sha256": "bbf2003b2e9de02516059b4387ffd847fc800bb86fa7d7c56bebcf2f26371a0f"
+    },
+    {
+      "id": "qplant-requirements-traceability-matrix-v2",
+      "document": "qplant-requirements-traceability-matrix-v2",
+      "class": "generated",
+      "path": "rtm_deliverables/QPLANT_Requirements_Traceability_Matrix_v2.xlsx",
+      "bytes": 12092,
+      "sha256": "f21677a1b68225d860fc1e3489f33d0f2e3c07f4e294a2bc402a57ec8ebf9cf0"
+    },
+    {
+      "id": "section9-report",
+      "document": "section9-report",
+      "class": "generated",
+      "path": "section9_output/section9_report.pdf",
+      "bytes": 46615,
+      "sha256": "54faf361562322a45b395bbbc6cbffd77dac6eae318ebf120d4df1892436d6d2"
+    },
+    {
+      "id": "qplant-hv02-exhaust-for-kaezer",
+      "document": "qplant-hv02-exhaust-for-kaezer",
+      "class": "controlled",
+      "path": "specifications/QPLANT_HV02_exhaust_for_KAEZER.docx",
+      "bytes": 72333,
+      "sha256": "f38c0c4f85e210ff686a0772d75fc7d785774a677bf11708426b1ed341a6f3e5"
+    },
+    {
+      "id": "qplant-helium-recovery-and-supply-mac-cr1299",
+      "document": "qplant-helium-recovery-and-supply-mac-cr1299",
+      "class": "controlled",
+      "path": "specifications/QPLANT_Helium_Recovery_and_Supply_MAC_CR1299.docx",
+      "bytes": 70671,
+      "sha256": "01f4ef162e8c781520236ac0aa2f0a30b952f876d7c7310fd9281bfc1d243795"
+    },
+    {
+      "id": "qplant-interface-and-terminal-points-acc-nf",
+      "document": "qplant-interface-and-terminal-points-acc-nf",
+      "class": "controlled",
+      "path": "specifications/QPLANT_Interface_and_Terminal_Points_ACC_NF.docx",
+      "bytes": 108187,
+      "sha256": "35c1836e49b2d55d2c357761bfef2701955d699127bb30e2d84beb4dbb07f310"
+    },
+    {
+      "id": "mermaid-diagrams",
+      "document": "mermaid-diagrams",
+      "class": "generated",
+      "path": "workflows/mermaid_diagrams.pdf",
+      "bytes": 34043,
+      "sha256": "09447d3c8125b9a3c03e1fabc925d29abb9d629e0e4b3ff050dd74533fc797c4"
+    }
+  ]
+}
