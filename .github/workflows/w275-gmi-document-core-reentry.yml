@@ -1,3 +1,5 @@
+# On pull requests only the unit tests run. The proof steps read a controlled document that public CI
+# does not have, so they run on a manual start with BINARY_SOURCE_HOME. See contracts/README.md.
 name: W275 GMI document-core re-entry
 
 on:
@@ -42,12 +44,15 @@ jobs:
         run: python -m pytest -q -o addopts='' tests/test_canonical_requirements_adapter.py
 
       - name: Reproduce W274 byte-verified canonical input
+        if: github.event_name == 'workflow_dispatch'
         run: python scripts/prove_w274_gmi_source_bytes.py
 
       - name: Execute W275 document-core ingress
+        if: github.event_name == 'workflow_dispatch'
         run: python scripts/prove_w275_gmi_document_core_reentry.py
 
       - name: Fail closed on post-source receipt
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python - <<'PY'
           import json
@@ -65,14 +70,13 @@ jobs:
           PY
 
       - name: Upload W275 provider proof
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: w275-gmi-document-core-reentry
           path: |
             out/w274_gmi_source_byte_proof.json
             out/w275_gmi_document_core_receipt.json
-            out/w275_gmi_document_core.json
             canonical/artefacts/extraction_manifest.json
-            canonical/artefacts/master_requirements_*.json
           if-no-files-found: error
           retention-days: 30

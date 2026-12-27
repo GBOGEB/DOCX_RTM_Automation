@@ -1,9 +1,7 @@
+# Manual start only: the source is a controlled document that public CI does not have. Without
+# BINARY_SOURCE_HOME the run stops with "no copy available". See contracts/README.md.
 name: W100 Structural Reconciliation Workers
 on:
-  pull_request:
-    paths:
-      - 'scripts/structural_reconcile_workers.py'
-      - '.github/workflows/w100-structural-reconciliation-workers.yml'
   workflow_dispatch:
 permissions:
   contents: read
