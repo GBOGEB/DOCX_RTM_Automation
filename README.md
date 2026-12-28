@@ -58,11 +58,11 @@
 
 | Block | Native source | Input → output | Boundary |
 |---|---|---|---|
-| Extraction and parsing | [`src/`](src/) (`extractors/`, `parsers/`, `document_core/`, `rtm/`), [`main.py`](main.py) | DOCX, XLSX, PDF tables → canonical artefacts | Extraction, not engineering truth |
+| Extraction and parsing | [`src/`](https://github.com/GBOGEB/DOCX_RTM_Automation/tree/main/src) (`extractors/`, `parsers/`, `document_core/`, `rtm/`), [`main.py`](main.py) | DOCX, XLSX, PDF tables → canonical artefacts | Extraction, not engineering truth |
 | Canonical verification | [`scripts/verify_canonical.py`](scripts/verify_canonical.py), [`canonical/`](canonical/) | Artefacts → SHA-256, manifest, cross-reference checks | Integrity, not correctness of content |
-| ADR/OCD and RTM contracts | [`contracts/`](contracts/), [`schemas/`](schemas/) | Projections → validator verdicts, traceability export | Applicability contract v0.3.1 |
-| Release identity | [`release/`](release/), [`scripts/validate_release_identity.py`](scripts/validate_release_identity.py) | Versions → drift guard | No published release yet |
-| TypeScript orchestration | [`orchestration_ts/`](orchestration_ts/) | Express/WebSocket server | Routes and API not yet reconciled with the federation contract |
+| ADR/OCD and RTM contracts | [`contracts/`](https://github.com/GBOGEB/DOCX_RTM_Automation/tree/main/contracts), [`schemas/`](https://github.com/GBOGEB/DOCX_RTM_Automation/tree/main/schemas) | Projections → validator verdicts, traceability export | Applicability contract v0.3.1 |
+| Release identity | [`release/`](https://github.com/GBOGEB/DOCX_RTM_Automation/tree/main/release), [`scripts/validate_release_identity.py`](scripts/validate_release_identity.py) | Versions → drift guard | No published release yet |
+| TypeScript orchestration | [`orchestration_ts/`](https://github.com/GBOGEB/DOCX_RTM_Automation/tree/main/orchestration_ts) | Express/WebSocket server | Routes and API not yet reconciled with the federation contract |
 | Admission policy | [`configs/repository_admission_policy.json`](configs/repository_admission_policy.json) | Desired protection → admission check | Not enforced live (#86) |
 
 ### Enterprise-readiness values and missing edges
@@ -187,14 +187,14 @@ A local pass is not readiness; exact-head CI is the evidence, and enforced repos
 
 | Folder | Open it for |
 |---|---|
-| [`src/`](src/) | Extraction, parsing, RTM, analyzers |
-| [`scripts/`](scripts/) | Verification and release tools |
-| [`contracts/`](contracts/), [`schemas/`](schemas/) | Federation contracts |
-| [`orchestration_ts/`](orchestration_ts/) | TypeScript orchestration |
-| [`tests/`](tests/) | Tests |
-| [`release/`](release/), [`handover/`](handover/) | Identity and handover |
-| [`triage/`](triage/) | CI census and triage |
-| [`archive/`](archive/) | Historical material |
+| [`src/`](https://github.com/GBOGEB/DOCX_RTM_Automation/tree/main/src) | Extraction, parsing, RTM, analyzers |
+| [`scripts/`](https://github.com/GBOGEB/DOCX_RTM_Automation/tree/main/scripts) | Verification and release tools |
+| [`contracts/`](https://github.com/GBOGEB/DOCX_RTM_Automation/tree/main/contracts), [`schemas/`](https://github.com/GBOGEB/DOCX_RTM_Automation/tree/main/schemas) | Federation contracts |
+| [`orchestration_ts/`](https://github.com/GBOGEB/DOCX_RTM_Automation/tree/main/orchestration_ts) | TypeScript orchestration |
+| [`tests/`](https://github.com/GBOGEB/DOCX_RTM_Automation/tree/main/tests) | Tests |
+| [`release/`](https://github.com/GBOGEB/DOCX_RTM_Automation/tree/main/release), [`handover/`](handover/) | Identity and handover |
+| [`triage/`](https://github.com/GBOGEB/DOCX_RTM_Automation/tree/main/triage) | CI census and triage |
+| [`archive/`](https://github.com/GBOGEB/DOCX_RTM_Automation/tree/main/archive) | Historical material |
 
 **Next actions** (match §6): owner enables protection (#86) → TypeScript test admission → security proof lane → release/provenance manifest → archive legacy root documents.
 
