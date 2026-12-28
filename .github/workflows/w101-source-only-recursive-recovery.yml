@@ -1,9 +1,7 @@
+# Manual start only: the source is a controlled document that public CI does not have. Without
+# BINARY_SOURCE_HOME the run stops with "no copy available". See contracts/README.md.
 name: W101 Source-only Recursive Recovery
 on:
-  pull_request:
-    paths:
-      - 'scripts/w101_source_feature_workers.py'
-      - '.github/workflows/w101-source-only-recursive-recovery.yml'
   workflow_dispatch:
 permissions:
   contents: read

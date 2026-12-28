@@ -4,7 +4,8 @@ Engines ask for a source by id, never by path. ``config/binary_sources.json`` ho
 the id, hash and class of every tracked binary. ``resolve`` returns verified bytes:
 from the store named by ``BINARY_SOURCE_HOME`` when it is set, otherwise from the
 tracked copy. The store is laid out as ``<sha256>/<file name>`` and must be outside
-this repository, so removing a tracked copy later changes no engine.
+this repository. Controlled sources are never tracked here, so they need the store
+(``scripts/build_binary_store.py`` fills it).
 
 A ``controlled`` source may be read in full, but its wording may not be written into
 the repository or uploaded. ``safe_projection`` keeps the structure and drops the text.
@@ -24,7 +25,10 @@ CLASSES = {"controlled", "sample", "generated"}
 BINARY_SUFFIXES = {
     ".doc", ".docx", ".docm", ".pdf", ".ppt", ".pptx", ".pptm", ".xls", ".xlsx", ".xlsm",
     ".vsd", ".vsdx", ".zip", ".7z", ".rar", ".tar", ".tgz", ".gz",
+    ".emf", ".wmf", ".msg", ".dotx",
 }
+# A renamed document is still a document: PDF, Office (zip and legacy), EMF, 7z, gzip, RAR.
+BINARY_MAGIC = (b"%PDF", b"PK\x03\x04", b"\xd0\xcf\x11\xe0", b"\x01\x00\x00\x00", b"7z\xbc\xaf", b"\x1f\x8b", b"Rar!")
 GROUPS = ("sections", "rtm_requirements", "otc_elements", "del_deliverables")
 # Allow-list: a field added to the extractor later stays out until someone adds it here.
 SAFE_FIELDS = ("id", "canonical_id_state", "source_clause", "source_kind", "source_index")
@@ -102,14 +106,28 @@ def write_allowed(output: Path, root: Path = ROOT) -> bool:
     return not _inside(output, root)
 
 
+def looks_binary(name: str, root: Path = ROOT) -> bool:
+    """A document or archive by its name or its first bytes."""
+    if Path(name).suffix.lower() in BINARY_SUFFIXES or Path(name).name.startswith("~$"):
+        return True
+    path = root / name
+    if not path.is_file():
+        return False
+    with path.open("rb") as handle:
+        return handle.read(8).startswith(BINARY_MAGIC)
+
+
 def registry_problems(tracked: list[str], registry: dict[str, dict[str, Any]], root: Path = ROOT) -> list[str]:
     """Reasons the tracked binaries and the registry disagree."""
     by_path = {row["path"]: row for row in registry.values()}
     problems, seen = [], {}
-    for name in sorted(n for n in tracked if Path(n).suffix.lower() in BINARY_SUFFIXES):
+    for name in sorted(n for n in tracked if n and looks_binary(n, root)):
         row = by_path.get(name)
         if row is None:
             problems.append(f"{name}: not registered; keep binaries in the controlled store, not in this repository")
+            continue
+        if row["class"] == "controlled":
+            problems.append(f"{name}: controlled; it may not be tracked in this public repository")
             continue
         digest = sha256_of(root / name)
         if digest != row["sha256"]:

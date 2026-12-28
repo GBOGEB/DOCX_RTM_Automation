@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  cryoplant-addendum-source-extraction:
+  sample-source-extraction:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -29,27 +29,26 @@ jobs:
           python-version: '3.12'
       - name: Install focused dependency
         run: python -m pip install python-docx
-      - name: Extract tracked Cryoplant Addendum II source
+      - name: Extract the tracked synthetic sample
         run: |
           python scripts/parse_document_current.py \
-            --source technical-requirements-r1 \
-            --output out/addendum_ii_source_extraction.json
+            --source sample-requirements \
+            --output out/sample_source_extraction.json
       - name: Fail closed on empty source populations
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
-          p = Path('out/addendum_ii_source_extraction.json')
+          p = Path('out/sample_source_extraction.json')
           d = json.loads(p.read_text(encoding='utf-8'))
           counts = d['counts']
           print(counts)
           assert counts['sections'] > 0, counts
           assert counts['rtm_requirements'] > 0, counts
-          assert d['text_withheld'] is True, 'the uploaded extraction must not carry source wording'
           assert 'formal compliance' in d['classification_boundary'], d['classification_boundary']
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: cryoplant-addendum-ii-source-extraction
-          path: out/addendum_ii_source_extraction.json
+          name: sample-source-extraction
+          path: out/sample_source_extraction.json
           if-no-files-found: error

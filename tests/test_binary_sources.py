@@ -10,6 +10,7 @@ from docx import Document
 
 from parser import binary_sources as bs
 from parser.source_extractor import extract_document
+from scripts import build_binary_store as store_builder
 from scripts import parse_document_current as cli
 from scripts import w101_source_feature_workers as w101
 
@@ -127,9 +128,10 @@ def test_exactly_one_input_is_required(args):
 
 
 def test_registry_problems_are_named(repo):
-    root, path, registry = repo
+    root, path, _ = repo
+    registry = {"a": entry(path, **{"class": "sample"})}
     (root / "docs/b.docx").write_bytes(path.read_bytes())
-    copy = {"b": entry(path, "docs/b.docx", id="b")}
+    copy = {"b": entry(path, "docs/b.docx", id="b", **{"class": "sample"})}
     check = bs.registry_problems
     assert check(["docs/a.docx", "notes.md"], registry, root) == []
     assert "not registered" in check(["docs/a.docx", "docs/b.docx"], registry, root)[0]
@@ -138,6 +140,39 @@ def test_registry_problems_are_named(repo):
     assert "unknown class" in check([], {"a": {**registry["a"], "class": "x"}}, root)[0]
     both = {k: {**registry["a"], "id": k, "current": True} for k in ("a", "b")}
     assert "marked current" in check([], both, root)[0]
+
+
+def test_a_controlled_or_renamed_document_may_not_be_tracked(repo):
+    root, path, registry = repo
+    assert "controlled; it may not be tracked" in bs.registry_problems(["docs/a.docx"], registry, root)[0]
+    (root / "docs/notes.txt").write_bytes(path.read_bytes())
+    (root / "docs/plain.txt").write_text("PK is a pair of letters", encoding="utf-8")
+    found = bs.registry_problems(["docs/notes.txt", "docs/plain.txt", "docs/~$a.docx", "docs/x.emf"], registry, root)
+    assert [line.split(":")[0] for line in found] == ["docs/notes.txt", "docs/x.emf", "docs/~$a.docx"]
+
+
+def test_store_is_built_by_content_and_serves_the_engines(repo, tmp_path, monkeypatch):
+    root, path, registry = repo
+    registry["a"]["bytes"] = path.stat().st_size
+    originals, store = tmp_path / "originals", tmp_path / "store"
+    originals.mkdir()
+    assert store_builder.build(originals, store, registry, root) == ["a"]
+    (originals / "other name.docx").write_bytes(path.read_bytes())
+    path.unlink()
+    assert store_builder.build(originals, store, registry, root) == []
+    monkeypatch.setenv(bs.STORE_VARIABLE, str(store))
+    assert bs.resolve("a", registry, root).read_bytes() == (originals / "other name.docx").read_bytes()
+    with pytest.raises(bs.BinarySourceError, match="outside the repository"):
+        store_builder.build(originals, root / "store", registry, root)
+
+
+def test_no_workflow_runs_on_its_own_with_a_controlled_source():
+    """Controlled sources are not available to public CI, so such a job may only be started by hand."""
+    controlled = {row["id"] for row in bs.load_registry().values() if row["class"] == "controlled"}
+    for path in (ROOT / ".github/workflows").glob("*.yml"):
+        text = path.read_text(encoding="utf-8")
+        named = set(re.findall(r"--source[ =](\S+)", text)) & controlled
+        assert not (named and re.search(r"^  (pull_request|push|schedule):", text, re.MULTILINE)), path.name
 
 
 def test_duplicate_ids_are_refused(tmp_path):

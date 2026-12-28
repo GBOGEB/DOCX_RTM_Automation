@@ -1,16 +1,8 @@
+# Manual start only: the source is a controlled document that public CI does not have. Without
+# BINARY_SOURCE_HOME the run stops with "no copy available". See contracts/README.md.
 name: W274 GMI source byte proof
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'scripts/prove_w274_gmi_source_bytes.py'
-      - '.github/workflows/w274-gmi-source-byte-proof.yml'
-      - 'main.py'
-      - 'src/core/extraction_manifest.py'
-      - 'src/extractors/extract_master_docx.py'
-      - 'scripts/verify_canonical.py'
-      - 'addenda/QPS_Addendum_II_Master.docx'
   workflow_dispatch:
 
 permissions:
@@ -51,6 +43,5 @@ jobs:
           path: |
             out/w274_gmi_source_byte_proof.json
             canonical/artefacts/extraction_manifest.json
-            canonical/artefacts/master_requirements_*.json
           if-no-files-found: error
           retention-days: 30

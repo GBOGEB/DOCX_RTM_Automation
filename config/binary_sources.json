@@ -1,9 +1,9 @@
 {
   "schema": "docx-binary-sources/v1",
   "rules": [
-    "One entry per tracked binary; identical bytes may not be tracked twice.",
+    "One entry per binary; identical bytes may not be registered or tracked twice.",
     "Mark at most one revision of a document as current. Unmarked means the owner has not chosen.",
-    "controlled: engines may read it, but its wording may not be written to the repository or uploaded.",
+    "controlled: never tracked in this public repository. Engines read it from BINARY_SOURCE_HOME, and its wording may not be written here or uploaded.",
     "generated files are also treated as output only; rebuild them instead of editing."
   ],
   "sources": [
@@ -114,7 +114,7 @@
     {
       "id": "qplant-requirements-traceability-matrix-v2",
       "document": "qplant-requirements-traceability-matrix-v2",
-      "class": "generated",
+      "class": "controlled",
       "path": "rtm_deliverables/QPLANT_Requirements_Traceability_Matrix_v2.xlsx",
       "bytes": 12092,
       "sha256": "f21677a1b68225d860fc1e3489f33d0f2e3c07f4e294a2bc402a57ec8ebf9cf0"
@@ -122,7 +122,7 @@
     {
       "id": "section9-report",
       "document": "section9-report",
-      "class": "generated",
+      "class": "controlled",
       "path": "section9_output/section9_report.pdf",
       "bytes": 46615,
       "sha256": "54faf361562322a45b395bbbc6cbffd77dac6eae318ebf120d4df1892436d6d2"

@@ -19,7 +19,12 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SOURCE = REPO_ROOT / "addenda" / "QPS_Addendum_II_Master.docx"
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from parser import binary_sources  # noqa: E402
+
+SOURCE_ID = "technical-requirements-master"
 STAGED = REPO_ROOT / "canonical" / "inputs" / "QPS_Addendum_II_Master.docx"
 MANIFEST = REPO_ROOT / "canonical" / "artefacts" / "extraction_manifest.json"
 RECEIPT = REPO_ROOT / "out" / "w274_gmi_source_byte_proof.json"
@@ -68,12 +73,11 @@ def latest_master_entry() -> dict[str, Any]:
 
 
 def main() -> int:
-    if not SOURCE.is_file():
-        raise FileNotFoundError(SOURCE)
+    source = binary_sources.resolve(SOURCE_ID)
 
-    observed_size = SOURCE.stat().st_size
-    observed_sha256 = sha256_file(SOURCE)
-    observed_blob = git_blob(SOURCE)
+    observed_size = source.stat().st_size
+    observed_sha256 = sha256_file(source)
+    observed_blob = git_blob(source)
 
     if observed_size != EXPECTED_SIZE:
         raise RuntimeError(f"size mismatch: expected {EXPECTED_SIZE}, got {observed_size}")
@@ -87,7 +91,7 @@ def main() -> int:
         )
 
     STAGED.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(SOURCE, STAGED)
+    shutil.copyfile(source, STAGED)
     if sha256_file(STAGED) != EXPECTED_SHA256:
         raise RuntimeError("staged canonical input differs from tracked source")
 
@@ -123,7 +127,7 @@ def main() -> int:
         "provider_run_id": os.environ.get("GITHUB_RUN_ID"),
         "qps_child_pr": QPS_W274_PR,
         "source": {
-            "path": str(SOURCE.relative_to(REPO_ROOT)),
+            "path": binary_sources.load_registry()[SOURCE_ID]["path"],
             "indexed_source_commit": INDEXED_SOURCE_COMMIT,
             "expected_size_bytes": EXPECTED_SIZE,
             "observed_size_bytes": observed_size,
