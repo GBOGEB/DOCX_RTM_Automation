@@ -20,7 +20,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from parser.binary_sources import load_registry
 from src.document_core.canonical_requirements_adapter import load_canonical_requirements
+
 DEFAULT_INPUT = REPO_ROOT / "canonical" / "artefacts" / "master_requirements_v1.json"
 DEFAULT_OUTPUT = REPO_ROOT / "out" / "w275_gmi_document_core.json"
 DEFAULT_RECEIPT = REPO_ROOT / "out" / "w275_gmi_document_core_receipt.json"
@@ -28,6 +30,9 @@ DEFAULT_RECEIPT = REPO_ROOT / "out" / "w275_gmi_document_core_receipt.json"
 EXPECTED_CANONICAL_SHA256 = "5bed44a7ae2c0bcbd875e1162cdde292a7d9c8dc717e7328cf4a6d6f0cc13051"
 EXPECTED_SOURCE_SHA256 = "ac6627f0a6cbe8c020941686cad249619184d8071a9efca721d0c960d41d63c9"
 EXPECTED_RECORD_COUNT = 2692
+# The same run on the public generic twin: a regression test, never evidence about the source.
+GENERIC_CANONICAL_SHA256 = "4502f95fbdaa79a04928704ee2db76c9124e5c6853bf65e34f60118a9d47c9c9"
+GENERIC_SOURCE_ID = "generic-requirements-d"
 QPS_W274_MERGE_SHA = "34f04bf08dc2f957f196f33ea1d73ae1a5b07070"
 
 
@@ -46,14 +51,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--receipt", type=Path, default=DEFAULT_RECEIPT)
+    parser.add_argument("--generic", action="store_true", help="expect the public generic twin")
     return parser.parse_args()
 
 
 def main() -> int:
     args = parse_args()
+    expected_canonical = GENERIC_CANONICAL_SHA256 if args.generic else EXPECTED_CANONICAL_SHA256
+    source_sha256 = (
+        load_registry()[GENERIC_SOURCE_ID]["sha256"] if args.generic else EXPECTED_SOURCE_SHA256
+    )
     core, observed_sha256 = load_canonical_requirements(
         args.input,
-        expected_sha256=EXPECTED_CANONICAL_SHA256,
+        expected_sha256=expected_canonical,
         expected_record_count=EXPECTED_RECORD_COUNT,
     )
 
@@ -75,9 +85,9 @@ def main() -> int:
         "parent_qps_w274_merge_sha": QPS_W274_MERGE_SHA,
         "canonical_input": {
             "path": str(args.input),
-            "expected_sha256": EXPECTED_CANONICAL_SHA256,
+            "expected_sha256": expected_canonical,
             "observed_sha256": observed_sha256,
-            "source_sha256": EXPECTED_SOURCE_SHA256,
+            "source_sha256": source_sha256,
             "expected_record_count": EXPECTED_RECORD_COUNT,
             "observed_record_count": core["record_count"],
         },
@@ -97,7 +107,9 @@ def main() -> int:
             "source_or_requirement_mutation": False,
             "canonical_lock_or_tag_performed": False,
         },
-        "disposition": "ACCEPT_DOCUMENT_CORE_INGRESS_ONLY",
+        "disposition": (
+            "GENERIC_TWIN_REGRESSION_ONLY" if args.generic else "ACCEPT_DOCUMENT_CORE_INGRESS_ONLY"
+        ),
         "withheld": [
             "requirement_semantic_validation",
             "requirement_editing",

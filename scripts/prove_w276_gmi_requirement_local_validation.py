@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -24,6 +25,9 @@ RECEIPT = REPO_ROOT / "out" / "w276_gmi_requirement_local_validation_receipt.jso
 
 EXPECTED_W275_CORE_SEMANTIC_SHA256 = (
     "0feff7dea41f274f44d4150c6e0ce8706df0f0b4def24fe33856cd6cea78a0be"
+)
+GENERIC_W275_CORE_SEMANTIC_SHA256 = (
+    "ddeb79cd2520eafc4f111b46f484881be4467b81125a761305794fbe68f2d244"
 )
 EXPECTED_W275_RECORD_COUNT = 2692
 EXPECTED_RULE_FIXTURE_SHA256 = (
@@ -47,12 +51,22 @@ def decisions(result: dict) -> dict[str, str]:
     return {item["rule_id"]: item["decision"] for item in result["results"]}
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--generic",
+        action="store_true",
+        help="expect the public generic twin; a regression test, never evidence about the source",
+    )
+    args = parser.parse_args(argv)
+    expected_core = (
+        GENERIC_W275_CORE_SEMANTIC_SHA256 if args.generic else EXPECTED_W275_CORE_SEMANTIC_SHA256
+    )
     core = json.loads(W275_CORE.read_text(encoding="utf-8"))
     assert core["schema"] == "gmi.document_core.requirements/v1"
     assert core["record_count"] == EXPECTED_W275_RECORD_COUNT
     observed_core_semantic_sha = semantic_sha256(core)
-    assert observed_core_semantic_sha == EXPECTED_W275_CORE_SEMANTIC_SHA256
+    assert observed_core_semantic_sha == expected_core
 
     fixture_sha = sha256_file(RULE_FIXTURE)
     assert fixture_sha == EXPECTED_RULE_FIXTURE_SHA256
@@ -119,6 +133,7 @@ def main() -> int:
             "legacy_requirements_fixture_sha256": fixture_sha,
             "legacy_requirements_fixture_classification": "SYNTHETIC",
         },
+        "document_core_class": "generic" if args.generic else "controlled",
         "real_document_core_identity": {
             "schema": core["schema"],
             "record_count": core["record_count"],
@@ -143,7 +158,11 @@ def main() -> int:
             "source_or_requirement_mutation": False,
             "canonical_lock_or_tag_performed": False,
         },
-        "disposition": "ACCEPT_REQUIREMENT_LOCAL_VALIDATION_PRIMITIVE_ONLY",
+        "disposition": (
+            "GENERIC_TWIN_REGRESSION_ONLY"
+            if args.generic
+            else "ACCEPT_REQUIREMENT_LOCAL_VALIDATION_PRIMITIVE_ONLY"
+        ),
         "withheld": [
             "real_2692_requirement_semantic_compliance",
             "real_rule_to_requirement_mapping",

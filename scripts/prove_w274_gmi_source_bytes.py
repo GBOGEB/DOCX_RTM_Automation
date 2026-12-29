@@ -9,6 +9,7 @@ or grant QPS engineering acceptance.
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -34,6 +35,7 @@ EXPECTED_SHA256 = "ac6627f0a6cbe8c020941686cad249619184d8071a9efca721d0c960d41d6
 EXPECTED_GIT_BLOB = "d95e6a15e28e0bf9e810e434b79b62e396511aaf"
 INDEXED_SOURCE_COMMIT = "193cafd25ea343c01036342400dca4eaa0252536"
 QPS_W274_PR = 1445
+GENERIC_SOURCE_ID = "generic-requirements-d"
 
 
 def sha256_file(path: Path) -> str:
@@ -59,48 +61,61 @@ def run(command: list[str]) -> None:
     subprocess.run(command, cwd=REPO_ROOT, check=True)
 
 
-def latest_master_entry() -> dict[str, Any]:
+def latest_master_entry(staged: Path = STAGED) -> dict[str, Any]:
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
     entries = [
         item
         for item in data.get("extractions", [])
         if item.get("artefact_name") == "master_requirements"
-        and item.get("source_file") == STAGED.name
+        and item.get("source_file") == staged.name
     ]
     if not entries:
         raise RuntimeError("canonical extraction emitted no master_requirements manifest entry")
     return entries[-1]
 
 
-def main() -> int:
-    source = binary_sources.resolve(SOURCE_ID)
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--generic",
+        action="store_true",
+        help="run on the public generic twin; a regression test, never evidence about the source",
+    )
+    args = parser.parse_args(argv)
+    source_id = GENERIC_SOURCE_ID if args.generic else SOURCE_ID
+    entry_row = binary_sources.load_registry()[source_id]
+    source = binary_sources.resolve(source_id)
+    staged = STAGED.with_name(source.name) if args.generic else STAGED
+    expected_sha256 = entry_row["sha256"] if args.generic else EXPECTED_SHA256
+    expected_size = entry_row["bytes"] if args.generic else EXPECTED_SIZE
 
     observed_size = source.stat().st_size
     observed_sha256 = sha256_file(source)
     observed_blob = git_blob(source)
+    expected_blob = observed_blob if args.generic else EXPECTED_GIT_BLOB
 
-    if observed_size != EXPECTED_SIZE:
-        raise RuntimeError(f"size mismatch: expected {EXPECTED_SIZE}, got {observed_size}")
-    if observed_sha256 != EXPECTED_SHA256:
+    if observed_size != expected_size:
+        raise RuntimeError(f"size mismatch: expected {expected_size}, got {observed_size}")
+    if observed_sha256 != expected_sha256:
         raise RuntimeError(
-            f"sha256 mismatch: expected {EXPECTED_SHA256}, got {observed_sha256}"
+            f"sha256 mismatch: expected {expected_sha256}, got {observed_sha256}"
         )
-    if observed_blob != EXPECTED_GIT_BLOB:
+    if observed_blob != expected_blob:
         raise RuntimeError(
-            f"git blob mismatch: expected {EXPECTED_GIT_BLOB}, got {observed_blob}"
+            f"git blob mismatch: expected {expected_blob}, got {observed_blob}"
         )
 
-    STAGED.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(source, STAGED)
-    if sha256_file(STAGED) != EXPECTED_SHA256:
+    staged.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, staged)
+    if sha256_file(staged) != expected_sha256:
         raise RuntimeError("staged canonical input differs from tracked source")
 
     # Reuse the repository's native canonical extraction and verification paths.
     run([sys.executable, "main.py", "--extract-canonical", "--force"])
     run([sys.executable, "scripts/verify_canonical.py"])
 
-    entry = latest_master_entry()
-    if entry.get("source_sha256") != EXPECTED_SHA256:
+    entry = latest_master_entry(staged)
+    if entry.get("source_sha256") != expected_sha256:
         raise RuntimeError(
             "canonical manifest source_sha256 does not match verified source bytes"
         )
@@ -127,18 +142,19 @@ def main() -> int:
         "provider_run_id": os.environ.get("GITHUB_RUN_ID"),
         "qps_child_pr": QPS_W274_PR,
         "source": {
-            "path": binary_sources.load_registry()[SOURCE_ID]["path"],
-            "indexed_source_commit": INDEXED_SOURCE_COMMIT,
-            "expected_size_bytes": EXPECTED_SIZE,
+            "path": entry_row["path"],
+            "class": entry_row["class"],
+            "indexed_source_commit": None if args.generic else INDEXED_SOURCE_COMMIT,
+            "expected_size_bytes": expected_size,
             "observed_size_bytes": observed_size,
-            "expected_sha256": EXPECTED_SHA256,
+            "expected_sha256": expected_sha256,
             "observed_sha256": observed_sha256,
-            "expected_git_blob": EXPECTED_GIT_BLOB,
+            "expected_git_blob": expected_blob,
             "observed_git_blob": observed_blob,
             "byte_equivalence": "PASS",
         },
         "canonical_extraction": {
-            "staged_input": str(STAGED.relative_to(REPO_ROOT)),
+            "staged_input": str(staged.relative_to(REPO_ROOT)),
             "manifest_path": str(MANIFEST.relative_to(REPO_ROOT)),
             "artefact_name": entry["artefact_name"],
             "output_file": entry["output_file"],
@@ -149,7 +165,11 @@ def main() -> int:
             "native_verify_canonical": "PASS",
             "lock_or_tag_performed": False,
         },
-        "disposition": "ACCEPT_SOURCE_BYTES_AND_CANONICAL_EXTRACTION_UNLATCHED",
+        "disposition": (
+            "GENERIC_TWIN_REGRESSION_ONLY"
+            if args.generic
+            else "ACCEPT_SOURCE_BYTES_AND_CANONICAL_EXTRACTION_UNLATCHED"
+        ),
         "withheld": [
             "canonical_lock",
             "git_tag_or_release",

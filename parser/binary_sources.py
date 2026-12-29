@@ -21,7 +21,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "config" / "binary_sources.json"
 STORE_VARIABLE = "BINARY_SOURCE_HOME"
-CLASSES = {"controlled", "sample", "generated"}
+CLASSES = {"controlled", "sample", "generated", "generic"}
 BINARY_SUFFIXES = {
     ".doc", ".docx", ".docm", ".pdf", ".ppt", ".pptx", ".pptm", ".xls", ".xlsx", ".xlsm",
     ".vsd", ".vsdx", ".zip", ".7z", ".rar", ".tar", ".tgz", ".gz",

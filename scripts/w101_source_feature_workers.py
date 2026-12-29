@@ -29,7 +29,7 @@ def main():
         elif a.lane=='text': base.update({'normalized_text':norm(r.get('description')),'token_count':len(norm(r.get('description')).split())})
         else: base.update({'source_clause':c,'family':family(clause(c))})
         feats.append(base)
-    semantic={'lane':a.lane,'source_atoms':757,'source_extraction_sha256':sha_file(a.extraction),'source_document_path':SOURCE_DOC,'features':feats,'parent_failed_head':PARENT_HEAD,'semantic_as_of':SEMANTIC_AS_OF}
+    semantic={'lane':a.lane,'source_atoms':757,'source_extraction_sha256':sha_file(a.extraction),'source_document_path':d.get('source',SOURCE_DOC),'features':feats,'parent_failed_head':PARENT_HEAD,'semantic_as_of':SEMANTIC_AS_OF}
     receipt={'schema':'w101-source-feature-receipt/v1','classification':'SOURCE_ONLY_MEASUREMENT','producer_commit_sha':os.environ.get('GITHUB_SHA','LOCAL'),'observed_at':datetime.now(timezone.utc).isoformat().replace('+00:00','Z'),'semantic':semantic,'semantic_digest':stable_digest(semantic),'authority_effect':'NONE','compliance_credit':False,'release_credit':False}
     # The digest covers the full features; the published receipt leaves the source wording out.
     receipt['text_withheld']=a.lane=='text'
