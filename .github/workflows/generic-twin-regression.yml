@@ -1,0 +1,57 @@
+# Runs the document engines end to end on the generic twins in data/generic. The twins have
+# the shape of the controlled documents and none of their content, so this needs no private
+# store. It tests the engines. It is not evidence about any source document; for that, start
+# W101, W274, W275 and W276 by hand with BINARY_SOURCE_HOME.
+name: Generic twin regression
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  generic-twin-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Install from the hash lock
+        run: python -m pip install --disable-pip-version-check --require-hashes -r requirements/requirements.lock
+      - name: W101 on the twin, all three lanes, twice
+        run: |
+          set -euo pipefail
+          python scripts/parse_document_current.py --source generic-requirements-a --output out/source.json
+          for lane in clause text family; do
+            for pass in 1 2; do
+              python scripts/w101_source_feature_workers.py --extraction out/source.json --lane "$lane" --output "out/$lane-$pass.json"
+            done
+            python - "$lane" <<'PY'
+          import json, sys
+          a, b = (json.load(open(f"out/{sys.argv[1]}-{n}.json")) for n in (1, 2))
+          if a["semantic_digest"] != b["semantic_digest"] or a["semantic"]["source_atoms"] != 757:
+              raise SystemExit(f"W101 {sys.argv[1]} lane is not reproducible")
+          if a["semantic"]["source_document_path"] != "data/generic/generic-requirements-a.docx":
+              raise SystemExit("the receipt does not name the twin")
+          PY
+          done
+      - name: W274, W275 and W276 on the twin
+        run: |
+          set -euo pipefail
+          python scripts/prove_w274_gmi_source_bytes.py --generic
+          python scripts/prove_w275_gmi_document_core_reentry.py --generic
+          python scripts/prove_w276_gmi_requirement_local_validation.py --generic

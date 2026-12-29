@@ -4,7 +4,8 @@
     "One entry per binary; identical bytes may not be registered or tracked twice.",
     "Mark at most one revision of a document as current. Unmarked means the owner has not chosen.",
     "controlled: never tracked in this public repository. Engines read it from BINARY_SOURCE_HOME, and its wording may not be written here or uploaded.",
-    "generated files are also treated as output only; rebuild them instead of editing."
+    "generated files are also treated as output only; rebuild them instead of editing.",
+    "generic: a synthetic twin with the shape of the source named by twin_of and none of its content. Build with scripts/build_generic_twins.py."
   ],
   "sources": [
     {
@@ -158,6 +159,78 @@
       "path": "workflows/mermaid_diagrams.pdf",
       "bytes": 34043,
       "sha256": "09447d3c8125b9a3c03e1fabc925d29abb9d629e0e4b3ff050dd74533fc797c4"
+    },
+    {
+      "id": "generic-requirements-a",
+      "document": "generic-requirements-a",
+      "class": "generic",
+      "twin_of": "technical-requirements-r1",
+      "path": "data/generic/generic-requirements-a.docx",
+      "bytes": 114011,
+      "sha256": "2d256b56735860f1aea75623d5b9e9c0d552c7aac16f822bba8c37fc6da0450b"
+    },
+    {
+      "id": "generic-requirements-b",
+      "document": "generic-requirements-b",
+      "class": "generic",
+      "twin_of": "technical-requirements-1212-1521",
+      "path": "data/generic/generic-requirements-b.docx",
+      "bytes": 112480,
+      "sha256": "6e5fcea0babb319917ba97d1a9965b4c710cd31e302496447f6d521f790069f4"
+    },
+    {
+      "id": "generic-requirements-c",
+      "document": "generic-requirements-c",
+      "class": "generic",
+      "twin_of": "technical-requirements-1805-1144",
+      "path": "data/generic/generic-requirements-c.docx",
+      "bytes": 107971,
+      "sha256": "b61775e8aec7e69c655899eeec2dd1b83e40307350def1ddbbec24dd24d46b4e"
+    },
+    {
+      "id": "generic-requirements-d",
+      "document": "generic-requirements-d",
+      "class": "generic",
+      "twin_of": "technical-requirements-master",
+      "path": "data/generic/generic-requirements-d.docx",
+      "bytes": 137901,
+      "sha256": "d923f8307fe13b8eb0a4e385f19cfd5c8502248c9d757c7175489a09823b46bc"
+    },
+    {
+      "id": "generic-addendum-e",
+      "document": "generic-addendum-e",
+      "class": "generic",
+      "twin_of": "technical-addendum-reliability-centred",
+      "path": "data/generic/generic-addendum-e.docx",
+      "bytes": 37004,
+      "sha256": "cdc25c58f24f9154a1f62c928841d94a6e75c0d3ffd434bc6217e7920c8f36ed"
+    },
+    {
+      "id": "generic-specification-f",
+      "document": "generic-specification-f",
+      "class": "generic",
+      "twin_of": "qplant-hv02-exhaust-for-kaezer",
+      "path": "data/generic/generic-specification-f.docx",
+      "bytes": 37521,
+      "sha256": "090e3275574b674a89c3193511acc898f84cdd203e9940991914d7d860fcda75"
+    },
+    {
+      "id": "generic-specification-g",
+      "document": "generic-specification-g",
+      "class": "generic",
+      "twin_of": "qplant-helium-recovery-and-supply-mac-cr1299",
+      "path": "data/generic/generic-specification-g.docx",
+      "bytes": 41170,
+      "sha256": "4487a296de7c980f72477f64cab6f55f99f33ff6bb14c52132bc1164b39cd738"
+    },
+    {
+      "id": "generic-specification-h",
+      "document": "generic-specification-h",
+      "class": "generic",
+      "twin_of": "qplant-interface-and-terminal-points-acc-nf",
+      "path": "data/generic/generic-specification-h.docx",
+      "bytes": 42995,
+      "sha256": "928fad75afbc0f204fc96a847aea731de93ba7db61ee01e12775237423a55277"
     }
   ]
 }
