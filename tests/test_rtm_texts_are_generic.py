@@ -95,3 +95,17 @@ def test_section9_report_and_matrix_are_generic():
     rows = list(csv.DictReader(read("requirements/SoR_Requirements_Matrix.csv").splitlines()))
     assert len(rows) == 10
     assert foreign([row["Shall_Statement"] for row in rows]) == []
+
+
+def test_a_regenerated_handover_keeps_the_synthetic_label(tmp_path):
+    source = read(GENERATORS[0])
+    method = source[source.index("    def create_markdown_document("):source.index("\ndef main(")]
+    # Only this method is run: importing the module needs pandas, which the lock does not hold.
+    scope = {}
+    exec("from datetime import datetime\nclass Report:\n" + method, scope)
+    scope["Report"]().create_markdown_document([], tmp_path / "page.md")
+    for text in ((tmp_path / "page.md").read_text(encoding="utf-8"), read("docs/rtm/QPLANT_RTM_Engineering_Handover.md")):
+        assert "GENERIC TWIN: synthetic text" in text
+        assert "must not be used for engineering" in text
+        assert "extracted from the technical specification" not in text
+        assert "from the QPLANT technical requirements specification" not in text
