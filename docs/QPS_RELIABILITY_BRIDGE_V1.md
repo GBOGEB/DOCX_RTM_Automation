@@ -97,13 +97,10 @@ The pilot binds the child-authoritative record:
 
 `GBOGEB/cryoplant-project:ocd-adr/20_canonical/analysis/QPS_HP_COMPRESSOR_ALAT_EVIDENCE_v0.1.yaml@63121ad911b65869783adfbd50e10b2703f6eb8e`
 
-Bound reliability value:
+The reliability values are held in that record. The public fixture uses generic values (MTBF 100000 h, recovery 24 h):
 
 - applicant: ALAT
-- selected model: KAESER FSD 475 SFC
-- component MTBF: `333450 h`
-- total MTTR: `78 h`
-- source locator: `C1462-TN-001 page 51`
+- selected model, component MTBF, total MTTR and source locator: `HELD_IN_QPS_CHILD`
 - Triage lane: `TRIAGE-QPS`
 - Triage maturity: `0.8` (`traceable`)
 - Triage disposition: `DEFER`
